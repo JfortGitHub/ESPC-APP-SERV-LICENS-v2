@@ -1239,7 +1239,47 @@ const BASE_NORMS = N_RAW.map(r => ({
   function buildFilename(p,ext='pdf'){return p+'_'+new Date().toISOString().slice(0,10)+'.'+ext;}
   function exportTechCardPDF(card){ if(!isAvailable())return {ok:false,msg:'jsPDF не загружен'}; if(!card)return {ok:false,msg:'Карта не указана'}; const doc=createDoc('landscape'); const FONT=doc.__font; let y=addHeader(doc,'ТЕХНОЛОГИЧЕСКАЯ КАРТА',card.cardNumber+' — '+card.equipmentName); const all=typeof allNorms==='function'?allNorms():[]; const rows=card.operations.map((op,i)=>{const n=all.find(x=>x.id===op.normativeId); if(!n)return null; return [String(i+1),n.operationCode,n.operationName,n.tm||'—',String(n.normValue),n.unit,String(op.quantity),String(n.normValue*op.quantity),String(n.teamSize),n.qualification||'—'];}).filter(Boolean); doc.autoTable({didParseCell:cellHook(doc),startY:y,head:[['№','Код','Операция','ТМ','Норма','Ед.','Кол-во','Итого','Бриг.','Разряд']],body:rows,styles:{font:FONT,fontSize:7,cellPadding:1.5,overflow:'linebreak',textColor:[51,65,85]},headStyles:{fillColor:[30,58,138],textColor:[255,255,255],fontSize:7.5,fontStyle:'bold',halign:'center',font:FONT},foot:[['','','ИТОГО:','','','','',String(card.totalHours),'','']],footStyles:{fillColor:[241,245,249],textColor:[30,58,138],fontStyle:'bold',fontSize:9,font:FONT}}); addFooters(doc); const fn='ТК_'+String(card.cardNumber).replace(/[^\wа-яёА-ЯЁ-]/g,'_')+'.pdf'; doc.save(fn); return {ok:true,filename:fn,pages:doc.internal.getNumberOfPages(),cyrillic:!doc.__useTranslit}; }
   function exportNormsRegistryPDF(filtered){ if(!isAvailable())return {ok:false,msg:'jsPDF не загружен'}; const norms=filtered||(typeof allNorms==='function'?allNorms():[]); if(!norms.length)return {ok:false,msg:'Нет нормативов'}; const doc=createDoc('landscape'); const STATUSES=ESP.Plugins.call('workflow','STATUSES'); const FONT=doc.__font; let y=addHeader(doc,'РЕЕСТР НОРМАТИВОВ','Записей: '+norms.length); const data=norms.map(n=>{const st=ESP.Plugins.call('workflow','getState',n.id); return [n.operationCode,n.operationName,ESP.DICT.SECTION_NAMES[n.section]||n.section,ESP.DICT.CATEGORY_NAMES[n.equipmentCategory]||n.equipmentCategory,n.equipmentType||'—',n.tm||'—',String(n.normValue),String(n.teamSize),n.qualification||'—',(n.confidenceLevel*100).toFixed(0)+'%',STATUSES[st.status]?.name||st.status];}); doc.autoTable({didParseCell:cellHook(doc),startY:y,head:[['Код','Наименование','Участок','Категория','Оборудование','ТМ','Норма','Бриг.','Разряд','Дост.','Статус']],body:data,styles:{font:FONT,fontSize:6.5,cellPadding:1.2,overflow:'linebreak',textColor:[51,65,85]},headStyles:{fillColor:[30,58,138],textColor:[255,255,255],fontSize:7,fontStyle:'bold',font:FONT}}); addFooters(doc); const fn=buildFilename('norms_registry'); doc.save(fn); return {ok:true,filename:fn,count:norms.length,pages:doc.internal.getNumberOfPages(),cyrillic:!doc.__useTranslit}; }
-  ESP.Plugins.register('pdf-export',{version:'2.2',isAvailable,exportTechCardPDF,exportNormsRegistryPDF,transliterate:translit,hasCyrillic:hasCyr});
+  // Чек-лист на выполнение работ (по образцу: заголовок, безопасность, ТМ/даты, таблица операций «план/факт», материалы, подписи, нижний колонтитул)
+  function exportChecklistPDF(d){
+    if(!isAvailable())return {ok:false,msg:'jsPDF не загружен'};
+    if(!d||!d.rows||!d.rows.length)return {ok:false,msg:'Нет операций для чек-листа'};
+    const doc=createDoc('landscape'); const FONT=doc.__font; const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight();
+    const T=(x)=>safeText(x,doc);
+    const fd=v=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||''); return m?m[3]+'.'+m[2]+'.'+m[1]:(v||''); };
+    const fn=x=>(+(+x).toFixed(2)).toString().replace('.',',');
+    const base={font:FONT,fontSize:8,cellPadding:1.4,textColor:[0,0,0],lineColor:[0,0,0],lineWidth:0.2,valign:'top'};
+    let y=10;
+    setFont(doc,'bold'); doc.setFontSize(9); doc.setTextColor(0,0,0); doc.text(T(d.shop||''),10,y);
+    doc.setFontSize(13); doc.text(T('ЧЕК-ЛИСТ № '+(d.number||'________')),W/2,y+1,{align:'center'});
+    setFont(doc,'normal'); doc.setFontSize(10); const tl=doc.splitTextToSize(T(d.title||''),W-70); doc.text(tl,W/2,y+7,{align:'center'}); y+=7+tl.length*4.6;
+    if(d.typical){ setFont(doc,'bold'); doc.setFontSize(9); doc.text(T('ТИПОВАЯ'),W/2,y+1,{align:'center'}); y+=5; }
+    setFont(doc,'bold'); doc.setFontSize(9); doc.text(T('ТЕХНИЧЕСКАЯ КАРТА ТРЕБОВАНИЯ БЕЗОПАСНОСТИ'),W/2,y+1,{align:'center'}); y+=3;
+    doc.autoTable({startY:y,body:[[d.safety||'']],theme:'plain',styles:{font:FONT,fontSize:7.5,cellPadding:1.1,textColor:[0,0,0]},margin:{left:10,right:10},didParseCell:cellHook(doc)});
+    y=doc.lastAutoTable.finalY+2;
+    doc.autoTable({startY:y,theme:'grid',body:[['№ ТМ: '+(d.tm||''),'Дата: с '+fd(d.dateFrom)+' по '+fd(d.dateTo)],['Наименование ТМ: '+(d.tmName||''),'Время: с '+(d.timeFrom||'')+' по '+(d.timeTo||'')+'      Вид работ: '+(d.workType||'')]],styles:base,margin:{left:10,right:10},didParseCell:cellHook(doc)});
+    y=doc.lastAutoTable.finalY+2;
+    const head=[[{content:'№ пп',rowSpan:2},{content:'Операции',rowSpan:2},{content:'Использ. раб. место / бригада',rowSpan:2},{content:'Объём работ (трудозатраты)',colSpan:4},{content:'Отметка о выполнении (подпись исполнителя)',rowSpan:2},{content:'Подтверждение заказчика',rowSpan:2}],['План Кол-во','План ЧЧС','Факт Кол-во','Факт ЧЧС']];
+    const body=d.rows.map(r=>[r.no,r.title+(r.steps&&r.steps.length?'\n'+r.steps.join('\n'):''),r.wc||'',r.qty,fn(r.labor),'','','','']);
+    doc.autoTable({startY:y,theme:'grid',head,body,foot:[[{content:'ИТОГО:',colSpan:4,styles:{halign:'right'}},fn(d.total),'','','','']],showHead:'everyPage',showFoot:'lastPage',rowPageBreak:'avoid',
+      styles:base,headStyles:{fillColor:[235,235,235],textColor:[0,0,0],fontStyle:'bold',halign:'center',valign:'middle',fontSize:7.5},footStyles:{fillColor:[245,245,245],textColor:[0,0,0],fontStyle:'bold'},
+      columnStyles:{0:{cellWidth:13,halign:'center'},1:{cellWidth:100},2:{cellWidth:38},3:{cellWidth:13,halign:'center'},4:{cellWidth:15,halign:'center'},5:{cellWidth:13},6:{cellWidth:15},7:{cellWidth:28},8:{cellWidth:28}},margin:{left:10,right:10,bottom:16},didParseCell:cellHook(doc)});
+    y=doc.lastAutoTable.finalY+5;
+    setFont(doc,'bold'); doc.setFontSize(8.5); if(y>H-45){ doc.addPage(); y=12; } doc.text(T('Материалы'),10,y); y+=1.5;
+    const mats=(d.materials&&d.materials.length)?d.materials.map((m,i)=>[i+1,m.opNo||'',m.sap||'',m.name||'',m.qty===''||m.qty==null?'':fn(m.qty),m.unit||'','']):[['','','','','','','']];
+    doc.autoTable({startY:y,theme:'grid',head:[['№ пп','№ опер. заказа','№ SAP','Наименование','Кол-во','ЕИ','Подпись кладовщика']],body:mats,styles:base,headStyles:{fillColor:[235,235,235],textColor:[0,0,0],fontStyle:'bold',halign:'center'},columnStyles:{0:{cellWidth:13,halign:'center'},1:{cellWidth:24},2:{cellWidth:28},3:{cellWidth:110},4:{cellWidth:18,halign:'right'},5:{cellWidth:14},6:{cellWidth:50}},margin:{left:10,right:10,bottom:16},didParseCell:cellHook(doc)});
+    y=doc.lastAutoTable.finalY+8; if(y>H-34){ doc.addPage(); y=14; }
+    const sign=(label,name,role,yy)=>{ setFont(doc,'bold'); doc.setFontSize(9); doc.text(T(label),10,yy); setFont(doc,'normal'); doc.text(T(name||''),120,yy,{align:'center'}); doc.setLineWidth(0.2); doc.line(80,yy+1,160,yy+1); doc.line(175,yy+1,235,yy+1); doc.line(245,yy+1,285,yy+1);
+      doc.setFontSize(6.5); doc.text(T(role||''),10,yy+4.5); doc.text(T('Ф.И.О.'),120,yy+4.5,{align:'center'}); doc.text(T('Подпись'),205,yy+4.5,{align:'center'}); doc.text(T('Дата'),265,yy+4.5,{align:'center'}); };
+    sign('Исполнитель работ:',d.executorName,d.executorRole,y); sign('Заказчик работ:',d.customerName,d.customerRole,y+14);
+    const pages=doc.internal.getNumberOfPages();
+    for(let i=1;i<=pages;i++){ doc.setPage(i); setFont(doc,'normal'); doc.setFontSize(7); doc.setTextColor(0,0,0);
+      doc.text(T('Цех: '+(d.shop||'')),10,H-9); doc.text(T('№ заказа: '+(d.number||'')),10,H-5.5);
+      doc.text(T('Вид ремонта: '+(d.repairKind||'')),105,H-9); doc.text(T('Группа план.: '+(d.planGroup||'')),105,H-5.5);
+      doc.text(T('Дата печати: '+(d.printedAt||'')),200,H-9); doc.text(T('Лист '+i+' из '+pages),200,H-5.5); }
+    const file='Чек-лист_'+String(d.number||'без_номера').replace(/[^\wа-яёА-ЯЁ-]/g,'_')+'.pdf'; doc.save(file);
+    return {ok:true,filename:file,pages,cyrillic:!doc.__useTranslit};
+  }
+  ESP.Plugins.register('pdf-export',{version:'2.3',isAvailable,exportTechCardPDF,exportNormsRegistryPDF,exportChecklistPDF,transliterate:translit,hasCyrillic:hasCyr});
 })();
 </script>
 
@@ -1507,7 +1547,7 @@ function buildNav(){
     {group:'Базовая работа',items:[
       {id:'normatives',label:'Нормативы',ico:'🔍',badge:allNorms().length+''},
       {id:'calculator',label:'Калькулятор',ico:'🧮'},
-      {id:'cards',label:'Тех. карты',ico:'📄'},
+      {id:'cards',label:'Тех. карты',ico:'📄'},{id:'checklist',label:'Чек-лист',ico:'✅'},
       {id:'statistics',label:'Статистика',ico:'📊'},
       {id:'add',label:'Добавить норматив',ico:'➕'},
       {id:'addEquip',label:'Добавить оборудование',ico:'🔧'},
@@ -1553,7 +1593,7 @@ function appendMsg(html, delay=0){
 }
 function renderChat(){
   const chat = document.getElementById('chat'); chat.innerHTML = '';
-  const titleMap = {normatives:'Нормативы', calculator:'Калькулятор', cards:'Тех. карты', statistics:'Статистика', add:'Добавить норматив', addEquip:'Добавить оборудование', equipment:'Оборудование', about:'О версии', settings:'Пользователь', users:'Пользователи', 'overview-full':'Обзор Full', import:'Импорт PRO', 'dedup-hard':'Дедупликация', ml:'ML-прогноз', workflow:'Согласование', versions:'Версии', analytics:'Аналитика', sources:'Источники', integrations:'Интеграции'};
+  const titleMap = {normatives:'Нормативы', calculator:'Калькулятор', cards:'Тех. карты', checklist:'Чек-лист', statistics:'Статистика', add:'Добавить норматив', addEquip:'Добавить оборудование', equipment:'Оборудование', about:'О версии', settings:'Пользователь', users:'Пользователи', 'overview-full':'Обзор Full', import:'Импорт PRO', 'dedup-hard':'Дедупликация', ml:'ML-прогноз', workflow:'Согласование', versions:'Версии', analytics:'Аналитика', sources:'Источники', integrations:'Интеграции'};
   document.getElementById('topbarTitle').textContent = titleMap[state.tab] || 'Full';
   const fn = TABS[state.tab]; if(fn) fn();
 }
@@ -2724,8 +2764,97 @@ function exportCsv(){
 }
 
 /* ═══ TABS MAP ═══ */
+/* ═══ ЧЕК-ЛИСТ ═══ */
+// Чек-лист формируется из расчёта: операции норматива → строки таблицы, подоперации → нумерованные пункты внутри операции.
+// Номера операций (шаг и начало), рабочий центр, материалы и подписи редактируются; черновик сохраняется в localStorage.
+function clState(){
+  if(!state.checklist) state.checklist = Object.assign({ shop:'Электросталеплавильный цех', number:'', title:'', typical:true, tm:'', tmName:'', dateFrom:'', dateTo:'', timeFrom:'07:00', timeTo:'19:00', workType:'', repairKind:'', planGroup:'', wc:'', showCrew:true, opStart:10, opStep:10, safety:'', executorName:'', executorRole:'зам. нач. цеха / механик / ст. мастер', customerName:'', customerRole:'зам. нач. цеха / механик / ст. мастер / мастер', wcRows:{}, mats:[] }, Storage.get('checklist_draft', {}));
+  return state.checklist;
+}
+function clSave(){ Storage.set('checklist_draft', state.checklist); }
+function clPad(n){ return String(n).padStart(4, '0'); }
+function clRows(){
+  const cl = clState(); let no = parseInt(cl.opStart) || 10; const step = parseInt(cl.opStep) || 10; const rows = []; let total = 0;
+  const multi = state.calc.length > 1;
+  state.calc.forEach(it => {
+    const n = it.norm, qty = normKindOf(n) === 'lump' ? 1 : it.qty, ops = normOps(n);
+    const push = (key, title, steps, rowsCrew, labor) => {
+      const crew = qualString(rowsCrew.reduce((m, r) => { if(r.count > 0) m[r.grade] = (m[r.grade] || 0) + r.count; return m; }, {}));
+      const wc = (cl.wcRows[key] != null ? cl.wcRows[key] : cl.wc) || '';
+      rows.push({ key, no:clPad(no), title:(multi ? n.operationCode + ': ' : '') + title, steps, wc:(wc ? wc : '') + (cl.showCrew && crew ? (wc ? '\n' : '') + '(' + crew + ')' : ''), wcRaw:wc, qty, labor, crew });
+      total += labor; no += step;
+    };
+    if(ops.length) ops.forEach((op, i) => push(n.id + '#' + i, 'Этап ' + (i + 1) + ': ' + op.name, (op.subs || []).map((x, j) => (i + 1) + '.' + (j + 1) + ' ' + x.name), opCrewRows(n, op), +(opLabor(n, op) * qty).toFixed(2)));
+    else push(n.id + '#0', n.operationName, [], baseCrewRows(n), +((n.normValue || 0) * qty).toFixed(2));
+  });
+  return { rows, total:+total.toFixed(2) };
+}
+function clMaterials(){
+  const auto = [];
+  state.calc.forEach(it => { const od = it.norm.operation_details; const qty = normKindOf(it.norm) === 'lump' ? 1 : it.qty;
+    if(od && Array.isArray(od.materials)) od.materials.forEach(m => auto.push({ opNo:'', sap:m.sap || '', name:m.name || '', qty:(parseFloat(m.quantity) || 0) * qty, unit:m.unit || '', auto:true })); });
+  return auto.concat((clState().mats || []).map(m => ({ ...m, auto:false })));
+}
+function clBuildData(){
+  const cl = clState(), R = clRows(), n0 = state.calc[0] ? state.calc[0].norm : {};
+  const now = new Date(), p2 = x => String(x).padStart(2, '0');
+  return { shop:cl.shop, number:cl.number, typical:cl.typical, title:cl.title || state.calc.map(i => i.norm.operationName).join('; '), safety:cl.safety || 'Требования безопасности не заполнены: укажите организационные мероприятия, такелаж, огневые работы, работы на высоте и СИЗ по утверждённой технической карте.',
+    tm:cl.tm || (state.calc.find(i => i.norm.tm) || {norm:{}}).norm.tm || '', tmName:cl.tmName, dateFrom:cl.dateFrom, dateTo:cl.dateTo, timeFrom:cl.timeFrom, timeTo:cl.timeTo,
+    workType:cl.workType || n0.repairType || '', repairKind:cl.repairKind, planGroup:cl.planGroup, rows:R.rows, total:R.total, materials:clMaterials(),
+    executorName:cl.executorName, executorRole:cl.executorRole, customerName:cl.customerName, customerRole:cl.customerRole,
+    printedAt:p2(now.getDate()) + '.' + p2(now.getMonth() + 1) + '.' + now.getFullYear() + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes()) + ':' + p2(now.getSeconds()) };
+}
+function tabChecklist(){
+  const cl = clState();
+  if(!state.calc.length){
+    appendMsg('<div class="bubble-title">✅ Чек-лист</div><div class="bubble-sub">Формирование чек-листа на выполнение работ</div><div class="empty"><div class="empty-ico">✅</div>Добавьте нормативы в расчёт: чек-лист формируется из калькулятора (операции и подоперации нормативов)</div><div style="text-align:center"><button class="btn btn-primary" type="button" id="clGoNorms">📋 Перейти к нормативам</button></div>').then(() => { document.getElementById('clGoNorms').onclick = () => { state.tab = 'normatives'; renderNav(); renderChat(); }; });
+    return;
+  }
+  const E = v => Utils.escapeHtml(v == null ? '' : String(v));
+  const inp = (id, label, val, extra) => '<div class="form-group"><label class="form-lbl">' + label + '</label><input class="form-inp" id="' + id + '" value="' + E(val) + '" ' + (extra || '') + '></div>';
+  appendMsg('<div class="bubble-title">✅ Чек-лист</div><div class="bubble-sub">Из расчёта: <span class="hl">' + state.calc.length + '</span> норматив(ов)</div>'
+    + '<div class="warn-banner info">ℹ️ <div>Операции и подоперации берутся из нормативов, трудозатраты (ЧЧС) = норматив × количество. Номера операций нумеруются автоматически. <b>Нужно подтвердить по утверждённому образцу:</b> рабочие центры, нумерацию операций SAP, требования безопасности и состав подписей.</div></div>'
+    + '<div class="form-sec-title">📄 Шапка</div><div class="form-row">' + inp('cl-shop', 'Цех', cl.shop) + inp('cl-number', '№ чек-листа / заказа', cl.number, 'placeholder="например 910000020337"') + '</div>'
+    + inp('cl-title', 'Наименование работ', cl.title, 'placeholder="по умолчанию — названия нормативов из расчёта"')
+    + '<div class="form-row">' + inp('cl-tm', '№ ТМ', cl.tm, 'placeholder="1201-230-040-070"') + inp('cl-tmName', 'Наименование ТМ', cl.tmName) + '</div>'
+    + '<div class="form-row">' + inp('cl-dateFrom', 'Дата с', cl.dateFrom, 'type="date"') + inp('cl-dateTo', 'Дата по', cl.dateTo, 'type="date"') + inp('cl-timeFrom', 'Время с', cl.timeFrom) + inp('cl-timeTo', 'Время по', cl.timeTo) + '</div>'
+    + '<div class="form-row">' + inp('cl-workType', 'Вид работ', cl.workType, 'placeholder="по умолчанию — вид ремонта норматива"') + inp('cl-repairKind', 'Вид ремонта (тип заказа SAP)', cl.repairKind, 'placeholder="например ZPMS Работы по состоянию"') + inp('cl-planGroup', 'Группа планирования', cl.planGroup, 'placeholder="например G11 Механики"') + '</div>'
+    + '<label style="display:flex;align-items:center;gap:8px;margin:6px 0 12px;font-size:13px;color:#cbd5e1"><input type="checkbox" id="cl-typical"' + (cl.typical ? ' checked' : '') + '> Типовая (отметка «ТИПОВАЯ» в заголовке)</label>'
+    + '<div class="form-group"><label class="form-lbl">Техническая карта требований безопасности</label><textarea class="form-ta" id="cl-safety" rows="5" placeholder="Организационные, такелаж, огневые работы, работы на высоте, СИЗ — по утверждённой технической карте">' + E(cl.safety) + '</textarea></div>'
+    + '<div class="form-sec-title">🔢 Операции</div><div class="form-row">' + inp('cl-opStart', 'Номер первой операции', cl.opStart, 'type="number" min="1"') + inp('cl-opStep', 'Шаг нумерации', cl.opStep, 'type="number" min="1"') + inp('cl-wc', 'Рабочий центр по умолчанию', cl.wc, 'placeholder="например ЦРМО 0212"') + '</div>'
+    + '<label style="display:flex;align-items:center;gap:8px;margin:6px 0 12px;font-size:13px;color:#cbd5e1"><input type="checkbox" id="cl-showCrew"' + (cl.showCrew ? ' checked' : '') + '> Показывать состав бригады по разрядам под рабочим центром</label>'
+    + '<div id="clPreview"></div><div class="form-sec-title">📦 Материалы</div><div id="clMats"></div><button class="btn btn-ghost btn-xs" type="button" id="clMatAdd">➕ Добавить материал</button>'
+    + '<div class="form-sec-title">✍️ Подписи</div><div class="form-row">' + inp('cl-executorName', 'Исполнитель работ: Ф.И.О.', cl.executorName) + inp('cl-executorRole', 'Должность исполнителя', cl.executorRole) + '</div><div class="form-row">' + inp('cl-customerName', 'Заказчик работ: Ф.И.О.', cl.customerName) + inp('cl-customerRole', 'Должность заказчика', cl.customerRole) + '</div>'
+    + '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-success" type="button" id="clPdf">📄 Сформировать PDF</button><button class="btn btn-ghost" type="button" id="clReset">Сбросить шапку</button></div>').then(() => {
+    const keys = { 'cl-shop':'shop', 'cl-number':'number', 'cl-title':'title', 'cl-tm':'tm', 'cl-tmName':'tmName', 'cl-dateFrom':'dateFrom', 'cl-dateTo':'dateTo', 'cl-timeFrom':'timeFrom', 'cl-timeTo':'timeTo', 'cl-workType':'workType', 'cl-repairKind':'repairKind', 'cl-planGroup':'planGroup', 'cl-safety':'safety', 'cl-opStart':'opStart', 'cl-opStep':'opStep', 'cl-wc':'wc', 'cl-executorName':'executorName', 'cl-executorRole':'executorRole', 'cl-customerName':'customerName', 'cl-customerRole':'customerRole' };
+    const refresh = () => {
+      const R = clRows(), f = x => (+(+x).toFixed(2)).toString().replace('.', ',');
+      document.getElementById('clPreview').innerHTML = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr style="color:var(--dim);text-align:left"><th style="padding:6px">№ пп</th><th>Операция</th><th>Рабочий центр / бригада</th><th>План кол-во</th><th>План ЧЧС</th></tr>'
+        + R.rows.map(r => '<tr style="border-top:1px solid var(--border);vertical-align:top"><td style="padding:6px;font-family:monospace;color:#fdba74">' + r.no + '</td><td><b style="color:#fff">' + E(r.title) + '</b>' + (r.steps.length ? '<div style="color:var(--muted);font-size:11.5px">' + r.steps.length + ' подопер.: ' + E(r.steps.slice(0, 2).map(x => x.replace(/^\d+\.\d+\s/, '')).join('; ')) + (r.steps.length > 2 ? '…' : '') + '</div>' : '') + '</td><td><input class="form-inp" data-cl-wc="' + E(r.key) + '" value="' + E(r.wcRaw) + '" placeholder="по умолчанию" style="min-width:140px"><div style="color:var(--muted);font-size:11px">' + E(r.crew) + '</div></td><td>' + r.qty + '</td><td style="font-weight:700">' + f(r.labor) + '</td></tr>').join('')
+        + '<tr style="border-top:2px solid var(--border);font-weight:700"><td></td><td>ИТОГО</td><td></td><td></td><td style="color:#fdba74">' + f(R.total) + '</td></tr></table></div>';
+      document.querySelectorAll('[data-cl-wc]').forEach(i => i.oninput = () => { cl.wcRows[i.dataset.clWc] = i.value; clSave(); });
+      const mats = clMaterials(), man = cl.mats || [];
+      document.getElementById('clMats').innerHTML = (mats.length ? '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr style="color:var(--dim);text-align:left"><th style="padding:6px">№ опер.</th><th>№ SAP</th><th>Наименование</th><th>Кол-во</th><th>ЕИ</th><th></th></tr>'
+        + mats.filter(m => m.auto).map(m => '<tr style="border-top:1px solid var(--border);color:var(--muted)"><td style="padding:6px"></td><td>' + E(m.sap) + '</td><td>' + E(m.name) + ' <span class="chip chip-cyan">из норматива</span></td><td>' + f(m.qty) + '</td><td>' + E(m.unit) + '</td><td></td></tr>').join('')
+        + man.map((m, i) => '<tr style="border-top:1px solid var(--border)"><td style="padding:4px"><input class="form-inp" data-cl-mat="' + i + '" data-f="opNo" value="' + E(m.opNo) + '" style="width:80px"></td><td><input class="form-inp" data-cl-mat="' + i + '" data-f="sap" value="' + E(m.sap) + '" style="width:110px"></td><td><input class="form-inp" data-cl-mat="' + i + '" data-f="name" value="' + E(m.name) + '" style="min-width:220px"></td><td><input class="form-inp" data-cl-mat="' + i + '" data-f="qty" type="number" step="any" value="' + E(m.qty) + '" style="width:90px"></td><td><input class="form-inp" data-cl-mat="' + i + '" data-f="unit" value="' + E(m.unit) + '" style="width:70px"></td><td><button class="btn btn-danger btn-xs" type="button" data-cl-mat-del="' + i + '">✕</button></td></tr>').join('') + '</table></div>' : '<div class="empty" style="padding:12px">Материалов нет. Добавьте вручную или задайте их в составе работ норматива (материалы)</div>');
+      document.querySelectorAll('[data-cl-mat]').forEach(i => i.oninput = () => { cl.mats[+i.dataset.clMat][i.dataset.f] = i.dataset.f === 'qty' ? (i.value === '' ? '' : parseFloat(i.value)) : i.value; clSave(); });
+      document.querySelectorAll('[data-cl-mat-del]').forEach(b => b.onclick = () => { cl.mats.splice(+b.dataset.clMatDel, 1); clSave(); refresh(); });
+    };
+    Object.entries(keys).forEach(([id, k]) => { const el = document.getElementById(id); el.oninput = () => { cl[k] = el.value; clSave(); if(['cl-opStart','cl-opStep','cl-wc'].includes(id)) refresh(); }; });
+    document.getElementById('cl-typical').onchange = e => { cl.typical = e.target.checked; clSave(); };
+    document.getElementById('cl-showCrew').onchange = e => { cl.showCrew = e.target.checked; clSave(); refresh(); };
+    document.getElementById('clMatAdd').onclick = () => { cl.mats = cl.mats || []; cl.mats.push({ opNo:'', sap:'', name:'', qty:'', unit:'' }); clSave(); refresh(); };
+    document.getElementById('clReset').onclick = () => { if(!confirm('Сбросить шапку, материалы и номера операций?')) return; state.checklist = null; Storage.remove('checklist_draft'); renderChat(); };
+    document.getElementById('clPdf').onclick = () => {
+      const d = clBuildData(); if(!cl.number) showToast('№ чек-листа не указан — в документе останется пустое место', 'warn');
+      const r = Plugins.call('pdf-export', 'exportChecklistPDF', d);
+      if(r && r.ok) showToast('PDF чек-листа: ' + d.rows.length + ' операций, ' + r.pages + ' стр.', 'ok', 4000); else showToast('Ошибка: ' + (r && r.msg || 'jsPDF не загружен'), 'err');
+    };
+    refresh();
+  });
+}
 const TABS = {
-  normatives: tabNormatives, calculator: tabCalculator, cards: tabCards,
+  normatives: tabNormatives, calculator: tabCalculator, cards: tabCards, checklist: tabChecklist,
   statistics: tabStatistics, add: tabAdd, addEquip: tabAddEquip, equipment: tabEquipment,
   about: tabAbout, settings: tabSettings, users: tabUsers,
   'overview-full': tabOverviewFull, import: tabImport, 'dedup-hard': tabDedupHard,
