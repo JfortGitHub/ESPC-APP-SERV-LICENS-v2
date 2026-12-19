@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Нормативы ЭСПЦ — Full V9.0</title>
+<title>Нормативы ЭСПЦ — Full V7.0</title>
 <meta name="author" content="ЭСПЦ">
 <meta name="copyright" content="© 2024–2026 ЭСПЦ. Все права защищены.">
 <meta name="license" content="ESP-PRO-2026-0001">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <!--
-  ESP Full V9.0 — проприетарное ПО.
+  ESP Full V7.0 — проприетарное ПО.
   © 2024–2026 ЭСПЦ. Все права защищены. Лицензия: ESP-PRO-2026-0001.
   Копирование и распространение без разрешения запрещены.
 -->
@@ -414,7 +414,7 @@ input:-webkit-autofill:active{
 <script>
 (function(global){
   'use strict';
-  const PRODUCT = 'ESP Full V9.0';
+  const PRODUCT = 'ESP Full V7.0';
   const OWNER = 'FEDORTSOVOP';
   const LICENSE_ID = 'ESP-PRO-2026-0001';
   const COPYRIGHT = '© 2024–2026 ЭСПЦ · Все права защищены';
@@ -484,7 +484,7 @@ input:-webkit-autofill:active{
   <form class="login-box" id="loginForm" autocomplete="off">
     <div class="login-logo">🔬</div>
     <h2>Нормативы ЭСПЦ</h2>
-    <div class="sub">Расширенная версия · <b>Full V9.0</b></div>
+    <div class="sub">Расширенная версия · <b>Full V7.0</b></div>
     <div class="login-error" id="loginError">Неверный логин или пароль</div>
     <div class="login-field"><label>Логин</label><input name="login" id="loginInput" placeholder="Введите логин" required autocomplete="username" autocapitalize="off" spellcheck="false"></div>
     <div class="login-field"><label>Пароль</label><input name="password" id="passwordInput" type="password" placeholder="Введите пароль" required autocomplete="current-password"></div>
@@ -503,16 +503,16 @@ input:-webkit-autofill:active{
 <!-- ═══ APP ═══ -->
 <div class="app hidden" id="app">
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><div class="brand-icon">🔬</div><div class="brand-text"><h1>Нормативы ЭСПЦ</h1><p>Full V9.0 · Профессиональный</p></div></div>
+    <div class="brand"><div class="brand-icon">🔬</div><div class="brand-text"><h1>Нормативы ЭСПЦ</h1><p>Full V7.0 · Профессиональный</p></div></div>
     <div class="nav-scroll" id="navScroll"></div>
-    <div class="sidebar-footer">ЭСПЦ © 2024–2026 · V9.0 <span class="ver">Full</span></div>
+    <div class="sidebar-footer">ЭСПЦ © 2024–2026 · V7.0 <span class="ver">Full</span></div>
   </aside>
   <main class="main">
     <div class="topbar">
       <div class="topbar-title">
         <span class="dot"></span>
         <span id="topbarTitle">Обзор Full</span>
-        <span class="badge-version" id="versionBadge">Full V9.0</span>
+        <span class="badge-version" id="versionBadge">Full V7.0</span>
       </div>
       <div class="topbar-actions">
         <button class="btn btn-ico mob-toggle" type="button" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
@@ -1234,7 +1234,7 @@ const BASE_NORMS = N_RAW.map(r => ({
   function registerFonts(doc){ const F=window.ESP_PDF_FONTS; if(!F||!F.regular) return false; try{ doc.addFileToVFS('DejaVuSans.ttf',F.regular); doc.addFont('DejaVuSans.ttf','DejaVuSans','normal'); const b=F.bold||F.regular; doc.addFileToVFS('DejaVuSans-Bold.ttf',b); doc.addFont('DejaVuSans-Bold.ttf','DejaVuSans','bold'); return true; }catch(e){ console.error('[PDF] Шрифт не зарегистрирован, включён транслит:',e); return false; } }
   function createDoc(orientation='portrait'){ const { jsPDF }=window.jspdf; const doc=new jsPDF({orientation,unit:'mm',format:'a4',compress:true}); const ok=registerFonts(doc); doc.__font=ok?'DejaVuSans':'helvetica'; doc.__useTranslit=!ok; doc.setFont(doc.__font,'normal'); return doc; }
   function cellHook(doc){ return function(d){ if(doc.__useTranslit && d.cell && Array.isArray(d.cell.text)) d.cell.text=d.cell.text.map(t=>safeText(t,doc)); }; }
-  function addHeader(doc,title,sub){ const w=doc.internal.pageSize.getWidth(); doc.setFillColor(30,58,138); doc.rect(0,0,w,22,'F'); doc.setFillColor(79,70,229); doc.rect(0,22,w,2,'F'); doc.setTextColor(255,255,255); setFont(doc,'bold'); doc.setFontSize(14); doc.text(safeText(title,doc),12,11); setFont(doc,'normal'); doc.setFontSize(9); doc.setTextColor(200,210,230); doc.text(safeText(sub,doc),12,17); doc.setFontSize(8); doc.text(safeText(new Date().toLocaleString('ru-RU'),doc),w-12,11,{align:'right'}); doc.text('Full V9.0',w-12,17,{align:'right'}); return 28; }
+  function addHeader(doc,title,sub){ const w=doc.internal.pageSize.getWidth(); doc.setFillColor(30,58,138); doc.rect(0,0,w,22,'F'); doc.setFillColor(79,70,229); doc.rect(0,22,w,2,'F'); doc.setTextColor(255,255,255); setFont(doc,'bold'); doc.setFontSize(14); doc.text(safeText(title,doc),12,11); setFont(doc,'normal'); doc.setFontSize(9); doc.setTextColor(200,210,230); doc.text(safeText(sub,doc),12,17); doc.setFontSize(8); doc.text(safeText(new Date().toLocaleString('ru-RU'),doc),w-12,11,{align:'right'}); doc.text('Full V7.0',w-12,17,{align:'right'}); return 28; }
   function addFooters(doc){ const p=doc.internal.getNumberOfPages(); const w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight(); for(let i=1;i<=p;i++){ doc.setPage(i); doc.setDrawColor(200,210,220); doc.setLineWidth(0.3); doc.line(12,h-12,w-12,h-12); setFont(doc,'normal'); doc.setFontSize(7.5); doc.setTextColor(120,130,140); doc.text(safeText('Система нормативов ЭСПЦ',doc),12,h-7); doc.text(safeText('Автор: '+(Auth.currentSession()?.login||'?'),doc),w/2,h-7,{align:'center'}); doc.text(safeText('Стр. '+i+' из '+p,doc),w-12,h-7,{align:'right'}); } }
   function buildFilename(p,ext='pdf'){return p+'_'+new Date().toISOString().slice(0,10)+'.'+ext;}
   function exportTechCardPDF(card){ if(!isAvailable())return {ok:false,msg:'jsPDF не загружен'}; if(!card)return {ok:false,msg:'Карта не указана'}; const doc=createDoc('landscape'); const FONT=doc.__font; let y=addHeader(doc,'ТЕХНОЛОГИЧЕСКАЯ КАРТА',card.cardNumber+' — '+card.equipmentName); const all=typeof allNorms==='function'?allNorms():[]; const rows=card.operations.map((op,i)=>{const n=all.find(x=>x.id===op.normativeId); if(!n)return null; return [String(i+1),n.operationCode,n.operationName,n.tm||'—',String(n.normValue),n.unit,String(op.quantity),String(n.normValue*op.quantity),String(n.teamSize),n.qualification||'—'];}).filter(Boolean); doc.autoTable({didParseCell:cellHook(doc),startY:y,head:[['№','Код','Операция','ТМ','Норма','Ед.','Кол-во','Итого','Бриг.','Разряд']],body:rows,styles:{font:FONT,fontSize:7,cellPadding:1.5,overflow:'linebreak',textColor:[51,65,85]},headStyles:{fillColor:[30,58,138],textColor:[255,255,255],fontSize:7.5,fontStyle:'bold',halign:'center',font:FONT},foot:[['','','ИТОГО:','','','','',String(card.totalHours),'','']],footStyles:{fillColor:[241,245,249],textColor:[30,58,138],fontStyle:'bold',fontSize:9,font:FONT}}); addFooters(doc); const fn='ТК_'+String(card.cardNumber).replace(/[^\wа-яёА-ЯЁ-]/g,'_')+'.pdf'; doc.save(fn); return {ok:true,filename:fn,pages:doc.internal.getNumberOfPages(),cyrillic:!doc.__useTranslit}; }
@@ -1425,7 +1425,15 @@ function opDuration(op){
   if(op && Array.isArray(op.subs) && op.subs.length) return op.subs.reduce((a, s) => a + (parseFloat(s.duration) || 0), 0);
   return parseFloat(op && op.duration) || 0;
 }
-function opLabor(n, op){ return +(opDuration(op) * crewRowsPeople(opCrewRows(n, op))).toFixed(4); }
+function posInt(v){ const x = parseInt(v); return x > 0 ? x : 0; }
+// Число исполнителей: у подоперации (или операции без подопераций) может быть своё — иначе берётся бригада операции
+function subPeople(sub, opPeople){ return posInt(sub && sub.people) || opPeople; }
+function opLabor(n, op){
+  const pp = crewRowsPeople(opCrewRows(n, op));
+  if(op && Array.isArray(op.subs) && op.subs.length) return +op.subs.reduce((a, s) => a + (parseFloat(s.duration) || 0) * subPeople(s, pp), 0).toFixed(4);
+  return +((parseFloat(op && op.duration) || 0) * subPeople(op, pp)).toFixed(4);
+}
+function opPeopleMax(n, op){ const pp = crewRowsPeople(opCrewRows(n, op)); return Math.max(pp, posInt(op && op.people), ...((op && op.subs) || []).map(x => posInt(x.people))); }
 function qualString(m){ return Object.keys(m).map(Number).sort((a,b) => b - a).map(g => m[g] + '×' + (g === 0 ? 'ИТР' : g + 'р')).join(' + '); }
 function normTotals(n){
   const ops = normOps(n);
@@ -1433,7 +1441,7 @@ function normTotals(n){
   let labor = 0, dur = 0, people = 0, subs = 0; const peak = {};
   ops.forEach(op => {
     labor += opLabor(n, op); dur += opDuration(op); subs += (op.subs || []).length;
-    const rows = opCrewRows(n, op); people = Math.max(people, crewRowsPeople(rows));
+    const rows = opCrewRows(n, op); people = Math.max(people, opPeopleMax(n, op));
     const m = {}; rows.forEach(r => { if(r.count > 0) m[r.grade] = (m[r.grade] || 0) + r.count; });
     Object.keys(m).forEach(g => { peak[g] = Math.max(peak[g] || 0, m[g]); });
   });
@@ -1443,14 +1451,14 @@ function normCrewByGrade(n){ return normOps(n).length ? normTotals(n).peak : leg
 function normDuration(n){ return normOps(n).length ? normTotals(n).duration : normDurationLegacy(n); }
 function cleanOps(ops){
   return ops.map(op => { const o = { name:op.name }; if(op.crew && op.crew.length) o.crew = op.crew.map(r => ({qualification:r.qualification || '', grade:r.grade, count:r.count}));
-    if(op.subs && op.subs.length) o.subs = op.subs.map(s => ({name:s.name, duration:s.duration})); else o.duration = op.duration; return o; });
+    if(op.subs && op.subs.length) o.subs = op.subs.map(s => { const r = {name:s.name, duration:s.duration}; if(posInt(s.people)) r.people = posInt(s.people); return r; }); else { o.duration = op.duration; if(posInt(op.people)) o.people = posInt(op.people); } return o; });
 }
 // Состав для выгрузки (labor_breakdown): по каждой квалификации пик числа людей и часы так, чтобы Σ(человек × часы) = норматив
 function aggregateLaborBreakdown(n){
   const ops = normOps(n);
   if(!ops.length) return Array.isArray(n.labor_breakdown) ? n.labor_breakdown : [];
   const agg = {};
-  ops.forEach(op => { const d = opDuration(op); opCrewRows(n, op).forEach(r => { if(!(r.count > 0)) return; const k = (r.qualification || '') + '|' + r.grade; const a = agg[k] || (agg[k] = {qualification:r.qualification || '', grade:r.grade, peak:0, ph:0}); a.peak = Math.max(a.peak, r.count); a.ph += r.count * d; }); });
+  ops.forEach(op => { const rows = opCrewRows(n, op), pp = crewRowsPeople(rows) || 1, eff = opLabor(n, op) / pp; rows.forEach(r => { if(!(r.count > 0)) return; const k = (r.qualification || '') + '|' + r.grade; const a = agg[k] || (agg[k] = {qualification:r.qualification || '', grade:r.grade, peak:0, ph:0}); a.peak = Math.max(a.peak, r.count); a.ph += r.count * eff; }); });
   return Object.values(agg).map(a => ({qualification:a.qualification, grade:a.grade, count:a.peak, hours:+(a.ph / a.peak).toFixed(4)}));
 }
 function deriveOperationDetails(n){
@@ -1458,7 +1466,7 @@ function deriveOperationDetails(n){
   if(!ops.length) return n.operation_details || null;
   const base = (n.operation_details && typeof n.operation_details === 'object') ? n.operation_details : {};
   return { operation_name: base.operation_name || n.operationName,
-    sub_operations: ops.map(op => ({ name:op.name, duration_hours:+opDuration(op).toFixed(4), crew_count:crewRowsPeople(opCrewRows(n, op)), labor_hours:opLabor(n, op), steps:(op.subs || []).map(x => ({name:x.name, duration_hours:x.duration})) })),
+    sub_operations: ops.map(op => ({ name:op.name, duration_hours:+opDuration(op).toFixed(4), crew_count:crewRowsPeople(opCrewRows(n, op)), labor_hours:opLabor(n, op), steps:(op.subs || []).map(x => ({name:x.name, duration_hours:x.duration, crew_count:subPeople(x, crewRowsPeople(opCrewRows(n, op)))})) })),
     materials: base.materials || [], total_labor_hours: n.normValue };
 }
 function saveBaseOverrides(){ return Storage.set('base_overrides', state.baseOverrides); }
@@ -1745,12 +1753,12 @@ function showNormCard(id){
   let body;
   if(ops.length){
     body = ops.map((op, i) => {
-      const d = opDuration(op), rows = opCrewRows(n, op), pp = crewRowsPeople(rows), lab = +(d * pp).toFixed(4), own = Array.isArray(op.crew) && op.crew.length;
-      const subs = (op.subs || []).map((x, j) => '<div style="' + grid + 'padding:5px 12px;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--border)"><div style="font-family:monospace">' + (i + 1) + '.' + (j + 1) + '</div><div>' + Utils.escapeHtml(x.name) + '</div><div style="text-align:right">' + f(x.duration) + '</div><div style="text-align:right">' + f(x.duration * pp) + '</div><div></div></div>').join('');
+      const d = opDuration(op), rows = opCrewRows(n, op), pp = crewRowsPeople(rows), lab = opLabor(n, op), own = Array.isArray(op.crew) && op.crew.length;
+      const subs = (op.subs || []).map((x, j) => '<div style="' + grid + 'padding:5px 12px;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--border)"><div style="font-family:monospace">' + (i + 1) + '.' + (j + 1) + '</div><div>' + Utils.escapeHtml(x.name) + (posInt(x.people) ? ' <span style="color:#94a3b8">· ' + posInt(x.people) + ' чел.</span>' : '') + '</div><div style="text-align:right">' + f(x.duration) + '</div><div style="text-align:right">' + f(x.duration * subPeople(x, pp)) + '</div><div></div></div>').join('');
       return '<div class="nc-op" style="border-top:1px solid var(--border)"><div data-nc-toggle="' + i + '" style="' + grid + 'padding:9px 12px;cursor:pointer;align-items:center;font-size:13.5px"><div style="font-weight:700;color:#fdba74">' + (i + 1) + '</div><div><div style="font-weight:600;color:#fff">' + Utils.escapeHtml(op.name) + '</div><div style="font-size:11.5px;color:var(--muted)">' + (op.subs || []).length + ' подопер.' + (own ? ' · своя бригада: ' + rowTxt(rows) : '') + '</div></div><div style="text-align:right">' + f(d) + '</div><div style="text-align:right;font-weight:600">' + f(lab) + '</div><div style="text-align:right;color:var(--muted)" data-nc-ico="' + i + '">▸</div></div><div data-nc-body="' + i + '" style="display:none">' + subs + '</div></div>';
     }).join('');
   } else {
-    body = '<div style="padding:14px;color:var(--muted);font-size:13px">Операции не заданы: норматив задан одной величиной (' + f(T.labor) + ' чел-ч' + (dur ? ', ' + f(dur) + ' ч' : '') + '). Операции и подоперации можно добавить в форме правки.</div>';
+    body = '<div style="padding:14px;color:var(--muted);font-size:13px">Операции не заданы: норматив задан одной величиной (' + f(T.labor) + ' чел-ч' + (dur ? ', ' + f(dur) + ' ч' : '') + '). Операции и подоперации загружаются отдельным файлом (вкладка «Импорт PRO» → «🧩 Операции») или добавляются в форме правки.<div style="margin-top:10px"><button class="btn btn-primary btn-xs" type="button" data-nc-goops>🧩 Загрузить операции</button></div></div>';
   }
   const tile = (l, v) => '<div style="background:#111827;border-radius:10px;padding:10px 12px"><div style="font-size:11px;color:var(--dim);text-transform:uppercase">' + l + '</div><div style="font-size:20px;font-weight:700;color:#fff" data-nc-tile="' + l + '">' + v + '</div></div>';
   const m = document.createElement('div'); m.className = 'modal-ov';
@@ -1763,6 +1771,8 @@ function showNormCard(id){
     + '<div style="display:flex;justify-content:space-between;margin-top:14px"><button class="btn btn-ghost btn-xs" type="button" data-nc-all>Развернуть всё</button><button class="btn btn-ghost" type="button" data-close>Закрыть</button></div></div></div>';
   document.body.appendChild(m);
   m.querySelectorAll('[data-close]').forEach(b => b.onclick = () => m.remove());
+  const goOps = m.querySelector('[data-nc-goops]');
+  if(goOps) goOps.onclick = () => { m.remove(); state.tab = 'import'; renderNav(); renderChat(); setTimeout(() => { const t = document.querySelector('[data-import-tab="ops"]'); if(t) t.click(); }, 600); };
   const setOpen = (i, on) => { m.querySelector('[data-nc-body="' + i + '"]').style.display = on ? 'block' : 'none'; m.querySelector('[data-nc-ico="' + i + '"]').textContent = on ? '▾' : '▸'; };
   m.querySelectorAll('[data-nc-toggle]').forEach(h => h.onclick = () => { const i = h.dataset.ncToggle; setOpen(i, m.querySelector('[data-nc-body="' + i + '"]').style.display === 'none'); });
   const all = m.querySelector('[data-nc-all]'); let openAll = false;
@@ -1954,18 +1964,18 @@ function tabAdd(){
       }));
     }
     function subRowHtml(sb){
-      return '<div class="sub-row" style="display:flex;gap:6px;margin:4px 0 4px 24px;align-items:center"><span class="sub-no" style="width:38px;font-family:monospace;font-size:12px;color:var(--muted)"></span><input class="form-inp" data-sub="name" placeholder="Подоперация" value="' + escH(sb.name) + '" style="flex:1;min-width:140px"><input class="form-inp" type="number" data-sub="dur" min="0.01" step="any" value="' + (sb.duration > 0 ? sb.duration : '') + '" placeholder="ч" style="width:86px" title="Длительность подоперации, ч"><button class="btn btn-ghost btn-xs" type="button" data-sub-del title="Убрать подоперацию">✕</button></div>';
+      return '<div class="sub-row" style="display:flex;gap:6px;margin:4px 0 4px 24px;align-items:center"><span class="sub-no" style="width:38px;font-family:monospace;font-size:12px;color:var(--muted)"></span><input class="form-inp" data-sub="name" placeholder="Подоперация" value="' + escH(sb.name) + '" style="flex:1;min-width:140px"><input class="form-inp" type="number" data-sub="dur" min="0.01" step="any" value="' + (sb.duration > 0 ? sb.duration : '') + '" placeholder="ч" style="width:86px" title="Длительность подоперации, ч"><input class="form-inp" type="number" data-sub="people" min="1" step="1" value="' + (posInt(sb.people) || '') + '" placeholder="чел." style="width:70px" title="Число исполнителей (если отличается от бригады операции)"><button class="btn btn-ghost btn-xs" type="button" data-sub-del title="Убрать подоперацию">✕</button></div>';
     }
     function opBlockHtml(op){
       const own = Array.isArray(op.crew) && op.crew.length;
-      return '<div class="op-block" style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;background:#0f172a"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="op-no" style="font-weight:700;color:#fdba74;width:26px"></span><input class="form-inp" data-op="name" placeholder="Операция (этап)" value="' + escH(op.name) + '" style="flex:1;min-width:160px"><input class="form-inp" type="number" data-op="dur" min="0.01" step="any" value="' + (op.duration > 0 ? op.duration : '') + '" placeholder="ч" style="width:86px" title="Длительность операции, ч (если нет подопераций)"><select class="form-sel" data-op="crewmode" style="width:170px"><option value="def"' + (own ? '' : ' selected') + '>Бригада по умолчанию</option><option value="own"' + (own ? ' selected' : '') + '>Своя бригада</option></select><button class="btn btn-ghost btn-xs" type="button" data-op-up title="Выше">▲</button><button class="btn btn-ghost btn-xs" type="button" data-op-down title="Ниже">▼</button><button class="btn btn-danger btn-xs" type="button" data-op-del title="Убрать операцию">✕</button></div><div class="op-info" style="font-size:12px;color:var(--muted);margin:6px 0 0 30px"></div><div class="op-crew" style="margin:8px 0 0 30px;' + (own ? '' : 'display:none') + '">' + (own ? op.crew.map(crewRowHtml).join('') : '') + '<button class="btn btn-ghost btn-xs" type="button" data-opcrew-add>➕ Квалификация</button></div><div class="op-subs">' + (op.subs || []).map(subRowHtml).join('') + '</div><button class="btn btn-ghost btn-xs" type="button" data-sub-add style="margin:4px 0 0 24px">➕ Подоперация</button></div>';
+      return '<div class="op-block" style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;background:#0f172a"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="op-no" style="font-weight:700;color:#fdba74;width:26px"></span><input class="form-inp" data-op="name" placeholder="Операция (этап)" value="' + escH(op.name) + '" style="flex:1;min-width:160px"><input class="form-inp" type="number" data-op="dur" min="0.01" step="any" value="' + (op.duration > 0 ? op.duration : '') + '" placeholder="ч" style="width:86px" title="Длительность операции, ч (если нет подопераций)"><input class="form-inp" type="number" data-op="people" min="1" step="1" value="' + (posInt(op.people) || '') + '" placeholder="чел." style="width:70px" title="Число исполнителей операции без подопераций (если отличается от бригады)"><select class="form-sel" data-op="crewmode" style="width:170px"><option value="def"' + (own ? '' : ' selected') + '>Бригада по умолчанию</option><option value="own"' + (own ? ' selected' : '') + '>Своя бригада</option></select><button class="btn btn-ghost btn-xs" type="button" data-op-up title="Выше">▲</button><button class="btn btn-ghost btn-xs" type="button" data-op-down title="Ниже">▼</button><button class="btn btn-danger btn-xs" type="button" data-op-del title="Убрать операцию">✕</button></div><div class="op-info" style="font-size:12px;color:var(--muted);margin:6px 0 0 30px"></div><div class="op-crew" style="margin:8px 0 0 30px;' + (own ? '' : 'display:none') + '">' + (own ? op.crew.map(crewRowHtml).join('') : '') + '<button class="btn btn-ghost btn-xs" type="button" data-opcrew-add>➕ Квалификация</button></div><div class="op-subs">' + (op.subs || []).map(subRowHtml).join('') + '</div><button class="btn btn-ghost btn-xs" type="button" data-sub-add style="margin:4px 0 0 24px">➕ Подоперация</button></div>';
     }
     function readOps(){
       return [...opsBox.querySelectorAll('.op-block')].map(bl => {
         const own = bl.querySelector('[data-op="crewmode"]').value === 'own';
-        return { name: bl.querySelector('[data-op="name"]').value.trim(), duration: parseFloat(bl.querySelector('[data-op="dur"]').value) || 0,
+        return { name: bl.querySelector('[data-op="name"]').value.trim(), duration: parseFloat(bl.querySelector('[data-op="dur"]').value) || 0, people: posInt(bl.querySelector('[data-op="people"]').value),
           crew: own ? readCrewFrom(bl.querySelector('.op-crew')) : null,
-          subs: [...bl.querySelectorAll('.sub-row')].map(r => ({ name: r.querySelector('[data-sub="name"]').value.trim(), duration: parseFloat(r.querySelector('[data-sub="dur"]').value) || 0 })) };
+          subs: [...bl.querySelectorAll('.sub-row')].map(r => ({ name: r.querySelector('[data-sub="name"]').value.trim(), duration: parseFloat(r.querySelector('[data-sub="dur"]').value) || 0, people: posInt(r.querySelector('[data-sub="people"]').value) })) };
       });
     }
     function recalcCrew(note){
@@ -1980,11 +1990,11 @@ function tabAdd(){
         ops.forEach((op, i) => {
           const bl = blocks[i]; bl.querySelector('.op-no').textContent = (i + 1) + '.';
           [...bl.querySelectorAll('.sub-row')].forEach((r, j) => { r.querySelector('.sub-no').textContent = (i + 1) + '.' + (j + 1); });
-          const d = opDuration(op), rows = opCrewRows(tmp, op), pp = crewRowsPeople(rows);
+          const d = opDuration(op), rows = opCrewRows(tmp, op), pp = crewRowsPeople(rows), varied = op.people > 0 || op.subs.some(x => x.people > 0);
           const durEl = bl.querySelector('[data-op="dur"]'); durEl.readOnly = op.subs.length > 0; if(op.subs.length) durEl.value = d > 0 ? +d.toFixed(4) : '';
           const good = !!op.name && d > 0 && pp > 0 && rows.every(cOk) && op.subs.every(x => x.name && x.duration > 0);
           if(!good) opsOk = false;
-          bl.querySelector('.op-info').innerHTML = (d > 0 && pp > 0) ? '⏱ <b>' + +d.toFixed(2) + '</b> ч × <b>' + pp + '</b> чел. = <b>' + +(d * pp).toFixed(2) + '</b> чел-ч' + (good ? '' : ' <span style="color:#fde047">⚠ заполните названия и длительности</span>') : '<span style="color:#fde047">⚠ Укажите длительность и бригаду операции</span>';
+          bl.querySelector('.op-info').innerHTML = (d > 0 && pp > 0) ? (varied ? '⏱ <b>' + +d.toFixed(2) + '</b> ч · <b>' + +opLabor(tmp, op).toFixed(2) + '</b> чел-ч <span style="color:var(--muted)">(исполнители заданы отдельно)</span>' : '⏱ <b>' + +d.toFixed(2) + '</b> ч × <b>' + pp + '</b> чел. = <b>' + +(d * pp).toFixed(2) + '</b> чел-ч') + (good ? '' : ' <span style="color:#fde047">⚠ заполните названия и длительности</span>') : '<span style="color:#fde047">⚠ Укажите длительность и бригаду операции</span>';
         });
         const T = normTotals(tmp);
         ok = defOk && opsOk; total = T.labor; people = T.people; dur = T.duration;
@@ -2207,7 +2217,7 @@ function parseCrewText(text){
   });
   return { ok: okAll && rows.length > 0 && rows.every(r => r.count >= 1), rows };
 }
-const OPS_COLS = { code:['код норматива','код','operationcode'], opNo:['№ операции','номер операции','№ оп'], opName:['операция','этап','наименование операции'], opCrew:['бригада операции','бригада'], subNo:['№ подоперации','номер подоперации'], subName:['подоперация','наименование подоперации'], dur:['длительность, ч','длительность','часы'] };
+const OPS_COLS = { code:['код норматива','код','operationcode'], opNo:['№ операции','номер операции','№ оп'], opName:['операция','этап','наименование операции'], opCrew:['бригада операции','бригада'], subNo:['№ подоперации','номер подоперации'], subName:['подоперация','наименование подоперации'], dur:['длительность, ч','длительность','часы'], people:['чел.','чел','человек','исполнителей','количество человек'] };
 // План загрузки операций: группировка плоской таблицы по нормативам; проверки; расчёт «было → станет»
 function buildOpsPlan(parsed){
   const idx = {}; const low = parsed.headers.map(h => String(h).toLowerCase().trim());
@@ -2223,18 +2233,20 @@ function buildOpsPlan(parsed){
     const d = parseFloat(g('dur').replace(',', '.'));
     if(!(d > 0)){ errors.push({row:rn, msg:'Длительность должна быть больше 0'}); return; }
     if(!g('opName')){ errors.push({row:rn, msg:'Не указана операция'}); return; }
+    const pe = g('people') ? parseInt(g('people')) : 0;
+    if(g('people') && !(pe > 0)){ errors.push({row:rn, msg:'Число исполнителей должно быть целым больше 0'}); return; }
     const it = byCode[n.id] || (byCode[n.id] = { norm:n, ops:[], keys:{} });
     const key = g('opNo') + '|' + g('opName'); let op = it.keys[key];
     if(!op){ op = { name:g('opName'), subs:[], duration:0, _direct:false }; it.keys[key] = op; it.ops.push(op);
       if(g('opCrew')){ const c = parseCrewText(g('opCrew')); if(!c.ok){ errors.push({row:rn, msg:'Бригада операции: не разобрать «' + g('opCrew') + '» (пример: 2×5р слесарь + 1×4р электромонтёр)'}); } else op.crew = c.rows; } }
-    if(g('subName')) op.subs.push({ name:g('subName'), duration:d }); else { op.duration = d; op._direct = true; }
+    if(g('subName')) op.subs.push({ name:g('subName'), duration:d, ...(pe ? {people:pe} : {}) }); else { op.duration = d; op._direct = true; if(pe) op.people = pe; }
   });
   const plan = [];
   Object.values(byCode).forEach(it => {
     let bad = false;
     it.ops.forEach(op => { if(op._direct && op.subs.length){ errors.push({row:0, msg:'«' + it.norm.operationCode + '», операция «' + op.name + '»: нельзя одновременно задавать длительность операции и подоперации'}); bad = true; } });
     const why = editDenyReason(it.norm); if(why){ errors.push({row:0, msg:'«' + it.norm.operationCode + '»: ' + why}); bad = true; }
-    const ops = it.ops.map(o => { const r = { name:o.name }; if(o.crew) r.crew = o.crew; if(o.subs.length) r.subs = o.subs; else r.duration = o.duration; return r; });
+    const ops = it.ops.map(o => { const r = { name:o.name }; if(o.crew) r.crew = o.crew; if(o.subs.length) r.subs = o.subs; else { r.duration = o.duration; if(o.people) r.people = o.people; } return r; });
     const crew = baseCrewRows(it.norm); const tmp = { ...it.norm, crewDefault: crew, operations: ops }; const T = normTotals(tmp);
     if(!bad && crewRowsPeople(crew) === 0){ errors.push({row:0, msg:'«' + it.norm.operationCode + '»: у норматива не задана бригада по умолчанию'}); bad = true; }
     plan.push({ norm:it.norm, ops, crew, T, tmp, bad, oldValue:it.norm.normValue, oldDur:normDuration(it.norm) || 0 });
@@ -2257,10 +2269,10 @@ function applyOpsPlan(plan){
   return applied;
 }
 function renderOpsImport(area){
-  area.innerHTML = '<div class="form-sec-title">🧩 Операции и подоперации</div><div class="warn-banner info">ℹ️ <div>Файл CSV, по одной строке на подоперацию. Колонки: <b>Код норматива</b>, <b>Операция</b>, <b>Подоперация</b>, <b>Длительность, ч</b>; необязательные: <b>№ операции</b>, <b>№ подоперации</b>, <b>Бригада операции</b> (например «2×5р слесарь + 1×4р электромонтёр»). Если подоперация пуста, строка задаёт длительность самой операции. Трудозатраты считаются автоматически: длительность × бригада операции (по умолчанию — бригада норматива). Нормативы с загруженными операциями возвращаются в «Черновик».</div></div><div id="opsDrop" style="border:2px dashed var(--border);border-radius:14px;padding:26px;text-align:center;cursor:pointer;background:rgba(15,23,42,.4)"><div style="font-size:40px;opacity:.6">🧩</div><div style="color:#fff;font-weight:600;margin-top:10px">Нажмите для выбора файла с операциями</div><input type="file" id="opsFileInput" accept=".csv,.txt" style="display:none"></div><div style="margin-top:10px"><button class="btn btn-ghost btn-xs" type="button" id="opsTmpl">📄 Шаблон CSV</button></div><div id="opsPreview" style="margin-top:14px"></div>';
+  area.innerHTML = '<div class="form-sec-title">🧩 Операции и подоперации</div><div class="warn-banner info">ℹ️ <div>Файл CSV, по одной строке на подоперацию. Колонки: <b>Код норматива</b>, <b>Операция</b>, <b>Подоперация</b>, <b>Длительность, ч</b>; необязательные: <b>№ операции</b>, <b>№ подоперации</b>, <b>Бригада операции</b> (например «2×5р слесарь + 1×4р электромонтёр»), <b>Чел.</b> (число исполнителей подоперации, если отличается от бригады операции). Если подоперация пуста, строка задаёт длительность самой операции. Трудозатраты считаются автоматически: длительность × бригада операции (по умолчанию — бригада норматива). Нормативы с загруженными операциями возвращаются в «Черновик».</div></div><div id="opsDrop" style="border:2px dashed var(--border);border-radius:14px;padding:26px;text-align:center;cursor:pointer;background:rgba(15,23,42,.4)"><div style="font-size:40px;opacity:.6">🧩</div><div style="color:#fff;font-weight:600;margin-top:10px">Нажмите для выбора файла с операциями</div><input type="file" id="opsFileInput" accept=".csv,.txt" style="display:none"></div><div style="margin-top:10px"><button class="btn btn-ghost btn-xs" type="button" id="opsTmpl">📄 Шаблон CSV</button></div><div id="opsPreview" style="margin-top:14px"></div>';
   const fi = document.getElementById('opsFileInput');
   document.getElementById('opsDrop').onclick = () => fi.click();
-  document.getElementById('opsTmpl').onclick = () => Utils.download('шаблон_операции.csv', '\uFEFF' + Utils.toCSV([['Код норматива','№ операции','Операция','Бригада операции','№ подоперации','Подоперация','Длительность, ч'],['ДСП-НОВОЕ-001','1','Подготовка','','1.1','Оформление наряда','0,5'],['ДСП-НОВОЕ-001','1','Подготовка','','1.2','Ограждение зоны','0,3'],['ДСП-НОВОЕ-001','2','Демонтаж','2×5р слесарь + 1×4р электромонтёр','2.1','Снятие узла','1,5']]), 'text/csv');
+  document.getElementById('opsTmpl').onclick = () => Utils.download('шаблон_операции.csv', '\uFEFF' + Utils.toCSV([['Код норматива','№ операции','Операция','Бригада операции','№ подоперации','Подоперация','Длительность, ч','Чел.'],['ДСП-НОВОЕ-001','1','Подготовка','','1.1','Оформление наряда','0,5','1'],['ДСП-НОВОЕ-001','1','Подготовка','','1.2','Ограждение зоны','0,3',''],['ДСП-НОВОЕ-001','2','Демонтаж','2×5р слесарь + 1×4р электромонтёр','2.1','Снятие узла','1,5','']]), 'text/csv');
   fi.addEventListener('change', e => {
     const f = e.target.files[0]; if(!f) return; e.target.value = '';
     const rd = new FileReader();
@@ -2320,6 +2332,10 @@ function performImport(items, isEq, dryRun){
     Plugins.call('import-pro','setLastImport', {type: isEq ? 'equipment' : 'norms', addedIds: result.added.map(x => x.id), appliedAt: new Date().toISOString(), filename: state._importFilename || ''});
     Plugins.call('import-pro','pushHistory', {type: isEq ? 'Оборудование' : 'Нормативы', filename: state._importFilename || '', added: result.added.length, updated: result.updated.length, skipped: result.skipped.length, blocked: result.blocked?.length || 0, author: Auth.currentSession()?.login || '?', at: new Date().toISOString()});
     showToast('Импорт: +' + result.added.length + ' / обновлено ' + result.updated.length, 'ok');
+    if(!isEq && result.added.some(n => !normOps(n).length)){
+      resultEl.insertAdjacentHTML('beforeend', '<div class="warn-banner info" style="margin-top:12px">ℹ️ <div><b>Операции и подоперации загружаются отдельным файлом.</b> Нормативы загружены без операций: чтобы в карточке («📋 Открыть») и в чек-листе появились операции и подоперации, перейдите на вкладку «🧩 Операции» и загрузите файл операций.</div></div><button class="btn btn-primary" type="button" id="goOpsImport" style="margin-top:8px">🧩 Перейти к загрузке операций</button>');
+      document.getElementById('goOpsImport').onclick = () => { const t = document.querySelector('[data-import-tab="ops"]'); if(t) t.click(); };
+    }
   }
 }
 
@@ -2502,7 +2518,7 @@ function tabOverviewFull(){
     {id:'versions', ico:'🔖', title:'Версионирование', status:'ready', desc:'Сравнение версий, откат, автосоздание.'},
     {id:'analytics', ico:'📈', title:'Аналитика', status:'ready', desc:'Сводные отчёты.'}
   ];
-  appendMsg('<div class="bubble-title">🔬 Full V9.0</div><div class="bubble-sub">' + Plugins.list().length + ' плагинов</div><div class="grid4" style="margin-top:14px"><div class="tile"><div class="tile-h">Версия</div><div class="tile-v orange">Full V9.0</div></div><div class="tile"><div class="tile-h">Плагинов</div><div class="tile-v blue">' + Plugins.list().length + '</div></div><div class="tile"><div class="tile-h">Нормативов</div><div class="tile-v green">' + allNorms().length + '</div></div><div class="tile"><div class="tile-h">Проверка дублей</div><div class="tile-v yellow">Жёсткая</div></div></div><div class="form-sec-title" style="margin-top:20px">📦 Модули</div><div class="grid2">' + modules.map(m => '<div class="module-card ' + m.status + '" data-goto="' + m.id + '"><div class="module-card-head"><div class="module-card-icon">' + m.ico + '</div><div style="flex:1"><div class="module-card-title">' + m.title + '</div><span class="module-card-status ' + m.status + '">Готово</span></div></div><div class="module-card-desc">' + m.desc + '</div></div>').join('') + '</div><div class="form-sec-title" style="margin-top:20px">🔌 Плагины</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + Plugins.list().map(p => '<span class="chip chip-green">' + Utils.escapeHtml(ruPlugin(p)) + '</span>').join('') + '</div>').then(() => { document.querySelectorAll('[data-goto]').forEach(el => el.onclick = () => { state.tab = el.dataset.goto; renderNav(); renderChat(); }); });
+  appendMsg('<div class="bubble-title">🔬 Full V7.0</div><div class="bubble-sub">' + Plugins.list().length + ' плагинов</div><div class="grid4" style="margin-top:14px"><div class="tile"><div class="tile-h">Версия</div><div class="tile-v orange">Full V7.0</div></div><div class="tile"><div class="tile-h">Плагинов</div><div class="tile-v blue">' + Plugins.list().length + '</div></div><div class="tile"><div class="tile-h">Нормативов</div><div class="tile-v green">' + allNorms().length + '</div></div><div class="tile"><div class="tile-h">Проверка дублей</div><div class="tile-v yellow">Жёсткая</div></div></div><div class="form-sec-title" style="margin-top:20px">📦 Модули</div><div class="grid2">' + modules.map(m => '<div class="module-card ' + m.status + '" data-goto="' + m.id + '"><div class="module-card-head"><div class="module-card-icon">' + m.ico + '</div><div style="flex:1"><div class="module-card-title">' + m.title + '</div><span class="module-card-status ' + m.status + '">Готово</span></div></div><div class="module-card-desc">' + m.desc + '</div></div>').join('') + '</div><div class="form-sec-title" style="margin-top:20px">🔌 Плагины</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + Plugins.list().map(p => '<span class="chip chip-green">' + Utils.escapeHtml(ruPlugin(p)) + '</span>').join('') + '</div>').then(() => { document.querySelectorAll('[data-goto]').forEach(el => el.onclick = () => { state.tab = el.dataset.goto; renderNav(); renderChat(); }); });
 }
 
 /* ═══ АНАЛИТИКА ═══ */
@@ -2614,7 +2630,7 @@ function tabSettings(){
     };
     document.getElementById('expAll').onclick = ()=>{
       const data = {
-        _meta:{app:'ESP Full V9.0', exportedAt:new Date().toISOString(), exportedBy:s?.login},
+        _meta:{app:'ESP Full V7.0', exportedAt:new Date().toISOString(), exportedBy:s?.login},
         custom: state.custom, customEquip: state.customEquip, cards: state.cards,
         baseOverrides: state.baseOverrides, normMeta: state.normMeta,
         workflow: { states: Storage.get('workflow_states', {}), history: Storage.get('workflow_history', {}) },
@@ -2712,7 +2728,7 @@ function showAdminResetPasswordModal(login){
 /* ═══ ABOUT ═══ */
 function tabAbout(){
   const s = Auth.currentSession();
-  appendMsg('<div class="bubble-title">ℹ️ О версии Full V9.0</div><p>Профессиональный инструмент нормировщика.</p><div class="form-sec-title">📦 Конфигурация</div><div class="grid4"><div class="tile"><div class="tile-h">Версия</div><div class="tile-v orange">V9.0</div></div><div class="tile"><div class="tile-h">Ядро</div><div class="tile-v purple" style="font-size:13px">ESP v' + ESP.version + '</div></div><div class="tile"><div class="tile-h">Плагинов</div><div class="tile-v green">' + Plugins.list().length + '</div></div><div class="tile"><div class="tile-h">Нормативов</div><div class="tile-v blue">' + allNorms().length + '</div></div></div><div class="form-sec-title">🛡️ Лицензия</div><div class="tile" style="border-color:rgba(234,88,12,.45)"><div style="font-family:monospace;font-size:12px;color:#fdba74">' + ESP_GUARD.licenseId + '</div><div style="color:#fff;font-weight:700;margin-top:4px">' + ESP_GUARD.product + '</div><div style="color:var(--muted);font-size:11.5px;margin-top:8px">Правообладатель: <b style="color:#fff">' + ESP_GUARD.owner + '</b><br>Водяной знак: <code>' + ESP_GUARD.watermark + '</code></div></div><div class="form-sec-title">🔌 Плагины (' + Plugins.list().length + ')</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + Plugins.list().map(p => '<span class="chip chip-green">' + Utils.escapeHtml(ruPlugin(p)) + '</span>').join('') + '</div><div class="form-sec-title">👤 Пользователь</div><div class="tile"><div style="color:#fff;font-weight:700">' + Utils.escapeHtml(s?.name||'—') + '</div><span class="badge-role ' + (s?.role||'user') + '">' + ROLE_NAMES[s?.role||'user'] + '</span></div>');
+  appendMsg('<div class="bubble-title">ℹ️ О версии Full V7.0</div><p>Профессиональный инструмент нормировщика.</p><div class="form-sec-title">📦 Конфигурация</div><div class="grid4"><div class="tile"><div class="tile-h">Версия</div><div class="tile-v orange">V7.0</div></div><div class="tile"><div class="tile-h">Ядро</div><div class="tile-v purple" style="font-size:13px">ESP v' + ESP.version + '</div></div><div class="tile"><div class="tile-h">Плагинов</div><div class="tile-v green">' + Plugins.list().length + '</div></div><div class="tile"><div class="tile-h">Нормативов</div><div class="tile-v blue">' + allNorms().length + '</div></div></div><div class="form-sec-title">🛡️ Лицензия</div><div class="tile" style="border-color:rgba(234,88,12,.45)"><div style="font-family:monospace;font-size:12px;color:#fdba74">' + ESP_GUARD.licenseId + '</div><div style="color:#fff;font-weight:700;margin-top:4px">' + ESP_GUARD.product + '</div><div style="color:var(--muted);font-size:11.5px;margin-top:8px">Правообладатель: <b style="color:#fff">' + ESP_GUARD.owner + '</b><br>Водяной знак: <code>' + ESP_GUARD.watermark + '</code></div></div><div class="form-sec-title">🔌 Плагины (' + Plugins.list().length + ')</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + Plugins.list().map(p => '<span class="chip chip-green">' + Utils.escapeHtml(ruPlugin(p)) + '</span>').join('') + '</div><div class="form-sec-title">👤 Пользователь</div><div class="tile"><div style="color:#fff;font-weight:700">' + Utils.escapeHtml(s?.name||'—') + '</div><span class="badge-role ' + (s?.role||'user') + '">' + ROLE_NAMES[s?.role||'user'] + '</span></div>');
 }
 
 /* ═══ МОДАЛКИ ═══ */
@@ -2868,7 +2884,7 @@ ESP.init();
 APP.setVersion('full');
 
 try{
-  document.querySelector('.sidebar-footer').innerHTML = 'ЭСПЦ © 2024–2026 · V9.0 <span class="ver">Full</span> · <span style="opacity:.55;font-family:monospace;font-size:9.5px">' + ESP_GUARD.watermark + '</span>';
+  document.querySelector('.sidebar-footer').innerHTML = 'ЭСПЦ © 2024–2026 · V7.0 <span class="ver">Full</span> · <span style="opacity:.55;font-family:monospace;font-size:9.5px">' + ESP_GUARD.watermark + '</span>';
 }catch(e){}
 
 document.getElementById('loginForm').onsubmit = async e => {
